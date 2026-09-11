@@ -211,8 +211,7 @@ def buscar_ano(ano):
     cursor = conn.execute("""
         SELECT
             strftime('%m', data) as mes,
-            SUM(CASE WHEN turno IN ('almoco', 'jantar', 'marmita_almoco', 'marmita_jantar') THEN total ELSE 0 END) as total_refeicoes,
-            SUM(CASE WHEN turno = 'lanche' THEN total ELSE 0 END) as total_lanches
+            SUM(total) as total_refeicoes
         FROM refeicoes
         WHERE strftime('%Y', data) = ?
         GROUP BY mes
@@ -224,13 +223,12 @@ def buscar_ano(ano):
 
 
 def buscar_totais_por_ano():
-    """Soma o total de refeições e lanches agrupado por ano (todos os anos com dados)."""
+    """Soma o total de refeições (almoço + jantar + marmitas + lanches) agrupado por ano."""
     conn = get_connection()
     cursor = conn.execute("""
         SELECT
             strftime('%Y', data) as ano,
-            SUM(CASE WHEN turno IN ('almoco', 'jantar', 'marmita_almoco', 'marmita_jantar') THEN total ELSE 0 END) as total_refeicoes,
-            SUM(CASE WHEN turno = 'lanche' THEN total ELSE 0 END) as total_lanches
+            SUM(total) as total_refeicoes
         FROM refeicoes
         GROUP BY ano
         ORDER BY ano
@@ -451,37 +449,35 @@ def construir_interface(page: ft.Page):
             ft.Text("Jantar", width=65, weight="bold"),
             ft.Text("Marmita\nAlmoço", width=75, weight="bold"),
             ft.Text("Marmita\nJanta", width=75, weight="bold"),
-            ft.Text("Total Refeições", width=110, weight="bold"),
             ft.Text("Lanche", width=65, weight="bold"),
+            ft.Text("Total Refeições", width=110, weight="bold"),
         ]))
 
         linhas_pdf = []
         total_mes_refeicoes = 0
-        total_mes_lanches = 0
         for data_iso in sorted(dias.keys()):
             almoco_v = dias[data_iso]["almoco"]
             jantar_v = dias[data_iso]["jantar"]
             marmita_almoco_v = dias[data_iso]["marmita_almoco"]
             marmita_jantar_v = dias[data_iso]["marmita_jantar"]
             lanche_v = dias[data_iso]["lanche"]
-            total_refeicoes_dia = almoco_v + jantar_v + marmita_almoco_v + marmita_jantar_v
+            total_refeicoes_dia = almoco_v + jantar_v + marmita_almoco_v + marmita_jantar_v + lanche_v
             total_mes_refeicoes += total_refeicoes_dia
-            total_mes_lanches += lanche_v
             tabela_mensal.controls.append(ft.Row([
                 ft.Text(data_iso_para_br(data_iso), width=90),
                 ft.Text(str(almoco_v), width=65),
                 ft.Text(str(jantar_v), width=65),
                 ft.Text(str(marmita_almoco_v), width=75),
                 ft.Text(str(marmita_jantar_v), width=75),
-                ft.Text(str(total_refeicoes_dia), width=110),
                 ft.Text(str(lanche_v), width=65),
+                ft.Text(str(total_refeicoes_dia), width=110),
             ]))
-            linhas_pdf.append([data_iso_para_br(data_iso), str(almoco_v), str(jantar_v), str(marmita_almoco_v), str(marmita_jantar_v), str(total_refeicoes_dia), str(lanche_v)])
+            linhas_pdf.append([data_iso_para_br(data_iso), str(almoco_v), str(jantar_v), str(marmita_almoco_v), str(marmita_jantar_v), str(lanche_v), str(total_refeicoes_dia)])
 
         if not dias:
             tabela_mensal.controls.append(ft.Text("Nenhum registro neste mês."))
 
-        total_mensal_text.value = f"Total de refeições do mês (Almoço + Jantar + Marmitas): {total_mes_refeicoes}\nTotal de lanches do mês: {total_mes_lanches}"
+        total_mensal_text.value = f"Total de refeições do mês (Almoço + Jantar + Marmitas + Lanches): {total_mes_refeicoes}"
 
         dados_pdf_mensal["linhas"] = linhas_pdf
         dados_pdf_mensal["titulo"] = f"Relatório Mensal — {MESES_PT[mes - 1]}/{ano}"
@@ -489,8 +485,7 @@ def construir_interface(page: ft.Page):
         dados_pdf_mensal["ano"] = ano
         dados_pdf_mensal["mes"] = mes
         dados_pdf_mensal["rodape"] = [
-            f"Total de refeições do mês (Almoço + Jantar + Marmitas): {total_mes_refeicoes}",
-            f"Total de lanches do mês: {total_mes_lanches}",
+            f"Total de refeições do mês (Almoço + Jantar + Marmitas + Lanches): {total_mes_refeicoes}",
         ]
         page.update()
 
@@ -506,7 +501,7 @@ def construir_interface(page: ft.Page):
             return
         pdf_bytes = gerar_pdf_relatorio(
             titulo=dados_pdf_mensal["titulo"], subtitulo=dados_pdf_mensal["subtitulo"],
-            cabecalhos=["Data", "Almoço", "Jantar", "Marmita\nAlmoço", "Marmita\nJanta", "Total Refeições", "Lanche"],
+            cabecalhos=["Data", "Almoço", "Jantar", "Marmita\nAlmoço", "Marmita\nJanta", "Lanche", "Total Refeições"],
             linhas=dados_pdf_mensal["linhas"], rodape_linhas=dados_pdf_mensal["rodape"],
         )
         nome_arquivo = f"relatorio_mensal_{dados_pdf_mensal['ano']}_{dados_pdf_mensal['mes']:02d}.pdf"
@@ -544,41 +539,34 @@ def construir_interface(page: ft.Page):
     def gerar_relatorio_anual(e):
         ano = int(ano_anual_dd.value)
         rows = buscar_ano(ano)
-        somas = {mes_str: (ref, lan) for mes_str, ref, lan in rows}
+        somas = {mes_str: ref for mes_str, ref in rows}
 
         tabela_anual.controls.clear()
         tabela_anual.controls.append(ft.Row([
             ft.Text("Mês", width=150, weight="bold"),
             ft.Text("Total de Refeições", width=150, weight="bold"),
-            ft.Text("Total de Lanches", width=150, weight="bold"),
         ]))
 
         linhas_pdf = []
         total_ano_refeicoes = 0
-        total_ano_lanches = 0
         for i in range(1, 13):
             chave = f"{i:02d}"
-            ref_v, lan_v = somas.get(chave, (0, 0))
-            ref_v = ref_v or 0
-            lan_v = lan_v or 0
+            ref_v = somas.get(chave, 0) or 0
             total_ano_refeicoes += ref_v
-            total_ano_lanches += lan_v
             tabela_anual.controls.append(ft.Row([
                 ft.Text(MESES_PT[i - 1], width=150),
                 ft.Text(str(ref_v), width=150),
-                ft.Text(str(lan_v), width=150),
             ]))
-            linhas_pdf.append([MESES_PT[i - 1], str(ref_v), str(lan_v)])
+            linhas_pdf.append([MESES_PT[i - 1], str(ref_v)])
 
-        total_anual_text.value = f"Total de refeições do ano: {total_ano_refeicoes}\nTotal de lanches do ano: {total_ano_lanches}"
+        total_anual_text.value = f"Total de refeições do ano (Almoço + Jantar + Marmitas + Lanches): {total_ano_refeicoes}"
 
         dados_pdf_anual["linhas"] = linhas_pdf
         dados_pdf_anual["titulo"] = f"Relatório Anual — {ano}"
-        dados_pdf_anual["subtitulo"] = "Totais mensais de refeições e lanches"
+        dados_pdf_anual["subtitulo"] = "Totais mensais de refeições (almoço, jantar, marmitas e lanches)"
         dados_pdf_anual["ano"] = ano
         dados_pdf_anual["rodape"] = [
-            f"Total de refeições do ano: {total_ano_refeicoes}",
-            f"Total de lanches do ano: {total_ano_lanches}",
+            f"Total de refeições do ano (Almoço + Jantar + Marmitas + Lanches): {total_ano_refeicoes}",
         ]
         page.update()
 
@@ -594,7 +582,7 @@ def construir_interface(page: ft.Page):
             return
         pdf_bytes = gerar_pdf_relatorio(
             titulo=dados_pdf_anual["titulo"], subtitulo=dados_pdf_anual["subtitulo"],
-            cabecalhos=["Mês", "Total de Refeições", "Total de Lanches"],
+            cabecalhos=["Mês", "Total de Refeições"],
             linhas=dados_pdf_anual["linhas"], rodape_linhas=dados_pdf_anual["rodape"],
         )
         nome_arquivo = f"relatorio_anual_{dados_pdf_anual['ano']}.pdf"
@@ -636,8 +624,8 @@ def construir_interface(page: ft.Page):
 
     def atualizar_dashboard_mensal(e=None):
         ano = int(ano_dashboard_dd.value)
-        rows = buscar_ano(ano)  # [(mes_str, total_refeicoes, total_lanches)]
-        somas = {mes_str: (ref or 0) for mes_str, ref, lan in rows}
+        rows = buscar_ano(ano)  # [(mes_str, total_refeicoes)]
+        somas = {mes_str: (ref or 0) for mes_str, ref in rows}
         valores = [somas.get(f"{i:02d}", 0) for i in range(1, 13)]
         rotulos = [m[:3] for m in MESES_PT]
 
@@ -653,7 +641,7 @@ def construir_interface(page: ft.Page):
         page.update()
 
     def atualizar_dashboard_anual(e=None):
-        rows = buscar_totais_por_ano()  # [(ano_str, total_refeicoes, total_lanches)]
+        rows = buscar_totais_por_ano()  # [(ano_str, total_refeicoes)]
         if not rows:
             grafico_ano_col.controls.clear()
             grafico_ano_col.controls.append(ft.Text("Nenhum dado registrado ainda.", color=COR_CINZA_TEXTO))
