@@ -412,8 +412,8 @@ def construir_interface(page: ft.Page):
                 ft.Row([turno_dd, data_field], wrap=True),
                 inicial, reposicoes, pratos_unidade, unidades_extra, sobras_pratos, quantidade_simples,
                 ft.Row([
-                    ft.ElevatedButton("Calcular e Salvar", icon=ft.Icons.CHECK_CIRCLE, on_click=calcular_e_salvar, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
-                    ft.ElevatedButton("Limpar", icon=ft.Icons.CLEAR, on_click=limpar, style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Calcular e Salvar", icon=ft.Icons.CHECK_CIRCLE, on_click=calcular_e_salvar, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Limpar", icon=ft.Icons.CLEAR, on_click=limpar, style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
                 ], wrap=True),
                 total_refeicoes, mensagem, ft.Divider(), historico_col,
             ],
@@ -518,8 +518,8 @@ def construir_interface(page: ft.Page):
                 ft.Text("Relatório Mensal", size=24, weight="bold", color=COR_VERDE_ESCURO),
                 ft.Row([
                     mes_dd, ano_mensal_dd,
-                    ft.ElevatedButton("Gerar Relatório", icon=ft.Icons.INSERT_CHART, on_click=gerar_relatorio_mensal, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
-                    ft.ElevatedButton("Gerar PDF", icon=ft.Icons.PICTURE_AS_PDF, on_click=imprimir_relatorio_mensal, style=ft.ButtonStyle(bgcolor=COR_VERDE_ESCURO, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Gerar Relatório", icon=ft.Icons.INSERT_CHART, on_click=gerar_relatorio_mensal, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Gerar PDF", icon=ft.Icons.PICTURE_AS_PDF, on_click=imprimir_relatorio_mensal, style=ft.ButtonStyle(bgcolor=COR_VERDE_ESCURO, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
                     link_pdf_mensal,
                 ], wrap=True),
                 ft.Divider(),
@@ -599,8 +599,8 @@ def construir_interface(page: ft.Page):
                 ft.Text("Relatório Anual", size=24, weight="bold", color=COR_VERDE_ESCURO),
                 ft.Row([
                     ano_anual_dd,
-                    ft.ElevatedButton("Gerar Relatório", icon=ft.Icons.INSERT_CHART, on_click=gerar_relatorio_anual, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
-                    ft.ElevatedButton("Gerar PDF", icon=ft.Icons.PICTURE_AS_PDF, on_click=imprimir_relatorio_anual, style=ft.ButtonStyle(bgcolor=COR_VERDE_ESCURO, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Gerar Relatório", icon=ft.Icons.INSERT_CHART, on_click=gerar_relatorio_anual, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                    ft.Button("Gerar PDF", icon=ft.Icons.PICTURE_AS_PDF, on_click=imprimir_relatorio_anual, style=ft.ButtonStyle(bgcolor=COR_VERDE_ESCURO, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
                     link_pdf_anual,
                 ], wrap=True),
                 ft.Divider(),
@@ -722,10 +722,10 @@ def construir_interface(page: ft.Page):
             atualizar_dashboard_anual()
         page.update()
 
-    btn_registro = ft.ElevatedButton("Registro Diário", icon=ft.Icons.RESTAURANT_MENU, on_click=lambda e: mostrar_aba(0), style=estilo_botao(True))
-    btn_mensal = ft.ElevatedButton("Relatório Mensal", icon=ft.Icons.CALENDAR_MONTH, on_click=lambda e: mostrar_aba(1), style=estilo_botao(False))
-    btn_anual = ft.ElevatedButton("Relatório Anual", icon=ft.Icons.BAR_CHART, on_click=lambda e: mostrar_aba(2), style=estilo_botao(False))
-    btn_dashboard = ft.ElevatedButton("Dashboard", icon=ft.Icons.INSIGHTS, on_click=lambda e: mostrar_aba(3), style=estilo_botao(False))
+    btn_registro = ft.Button("Registro Diário", icon=ft.Icons.RESTAURANT_MENU, on_click=lambda e: mostrar_aba(0), style=estilo_botao(True))
+    btn_mensal = ft.Button("Relatório Mensal", icon=ft.Icons.CALENDAR_MONTH, on_click=lambda e: mostrar_aba(1), style=estilo_botao(False))
+    btn_anual = ft.Button("Relatório Anual", icon=ft.Icons.BAR_CHART, on_click=lambda e: mostrar_aba(2), style=estilo_botao(False))
+    btn_dashboard = ft.Button("Dashboard", icon=ft.Icons.INSIGHTS, on_click=lambda e: mostrar_aba(3), style=estilo_botao(False))
 
     page.add(
         ft.Container(
@@ -786,7 +786,7 @@ def main(page: ft.Page):
                             ft.Text("Controle de Refeições", size=24, weight="bold", color=COR_VERDE_ESCURO),
                             ft.Text("Digite a senha para acessar", size=14, color=COR_CINZA_TEXTO),
                             senha_field,
-                            ft.ElevatedButton("Entrar", icon=ft.Icons.LOGIN, on_click=entrar, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
+                            ft.Button("Entrar", icon=ft.Icons.LOGIN, on_click=entrar, style=ft.ButtonStyle(bgcolor=COR_VERDE_ARCOM, color=COR_BRANCO, shape=ft.RoundedRectangleBorder(radius=RAIO_PADRAO))),
                             erro_login,
                         ],
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=14,
