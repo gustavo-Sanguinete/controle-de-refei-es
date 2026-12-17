@@ -23,6 +23,13 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 DB_PATH = os.environ.get("DB_PATH", "refeicoes.db")
 PORT = int(os.environ.get("PORT", 8550))
 
+# Primeira execução com volume vazio: copia o banco versionado no repositório.
+_SEED_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refeicoes.db")
+if not os.path.exists(DB_PATH) and os.path.exists(_SEED_DB):
+    os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
+    import shutil
+    shutil.copyfile(_SEED_DB, DB_PATH)
+
 # ---------------------------------------------------------------------------
 # Identidade visual ARCOM (ARCOM Design System)
 # ---------------------------------------------------------------------------
